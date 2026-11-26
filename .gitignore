@@ -1,8 +1,9 @@
+.env
+*.env
+!*.env.example
 node_modules/
 dist/
-target/
-.env
-.env.local
-*.log
-.idea/
-.vscode/
+coverage/
+.DS_Store
+npm-debug.log*
+.azure/.preview-temp/
