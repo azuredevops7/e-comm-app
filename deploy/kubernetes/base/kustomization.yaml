@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ecommerce
+resources:
+- namespace.yaml
+- configmap.yaml
+- postgres.yaml
+- mongodb.yaml
+- redis.yaml
+- rabbitmq.yaml
+- fluent-bit-configmap.yaml
+- loki.yaml
+- fluent-bit.yaml
+- prometheus.yaml
+- grafana.yaml
+- services.yaml
+- ingress.yaml
+- hpa.yaml
+- networkpolicies.yaml
+patches:
+- path: service-runtime-env.yaml
+configMapGenerator:
+- name: postgres-init
+  files:
+  - 001_initial_schema.sql=assets/001_initial_schema.sql
+- name: mongodb-seed
+  files:
+  - seed.js=assets/seed.js
+generatorOptions:
+  disableNameSuffixHash: true

@@ -1,0 +1,113 @@
+name: student-commerce
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ecommerce}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-ecommerce}
+    volumes: [postgres-data:/var/lib/postgresql/data, ../../database/postgres/migrations:/docker-entrypoint-initdb.d:ro]
+    healthcheck: {test: ["CMD-SHELL","pg_isready -U ${POSTGRES_USER:-ecommerce}"],interval: 10s,retries: 10}
+  mongodb:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-ecommerce}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change-me}
+    volumes: [mongo-data:/data/db, ../../database/mongodb/seed.js:/docker-entrypoint-initdb.d/seed.js:ro]
+    healthcheck: {test: ["CMD-SHELL","mongosh --quiet --eval \"db.adminCommand('ping').ok\""],interval: 10s,retries: 10}
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-change-me}
+    command: ["redis-server","--appendonly","yes","--requirepass","${REDIS_PASSWORD:-change-me}"]
+    volumes: [redis-data:/data]
+    healthcheck: {test: ["CMD-SHELL","redis-cli -a \"$$REDIS_PASSWORD\" ping"],interval: 10s,retries: 10}
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-ecommerce}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-change-me}
+    ports: ["15672:15672"]
+    healthcheck: {test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"],interval: 10s,retries: 10}
+  api-gateway:
+    build: ../../services/api-gateway
+    ports: ["3000:3000"]
+    environment: {PORT: "3000", USER_SERVICE_URL: "http://user-service:3000", PRODUCT_SERVICE_URL: "http://product-service:3000", CART_SERVICE_URL: "http://cart-service:3000", ORDER_SERVICE_URL: "http://order-service:3000", PAYMENT_SERVICE_URL: "http://payment-service:3000", NOTIFICATION_SERVICE_URL: "http://notification-service:3000"}
+    depends_on: [user-service,product-service,cart-service,order-service,payment-service,notification-service]
+  user-service:
+    build: ../../services/user-service
+    environment:
+      PORT: "3000"
+      POSTGRES_URL: "postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-ecommerce}"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+  product-service:
+    build: ../../services/product-service
+    environment:
+      PORT: "3000"
+      MONGO_URL: "mongodb://${MONGO_INITDB_ROOT_USERNAME:-ecommerce}:${MONGO_INITDB_ROOT_PASSWORD:-change-me}@mongodb:27017/?authSource=admin"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    depends_on:
+      mongodb: {condition: service_healthy}
+  cart-service:
+    build: ../../services/cart-service
+    environment: {PORT: "3000", REDIS_URL: "redis://:${REDIS_PASSWORD:-change-me}@redis:6379"}
+    depends_on:
+      redis: {condition: service_healthy}
+  order-service:
+    build: ../../services/order-service
+    environment:
+      PORT: "3000"
+      POSTGRES_URL: "postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-ecommerce}"
+      RABBITMQ_URL: "amqp://${RABBITMQ_DEFAULT_USER:-ecommerce}:${RABBITMQ_DEFAULT_PASS:-change-me}@rabbitmq:5672"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+  payment-service:
+    build: ../../services/payment-service
+    environment:
+      PORT: "3000"
+      POSTGRES_URL: "postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-ecommerce}"
+      RABBITMQ_URL: "amqp://${RABBITMQ_DEFAULT_USER:-ecommerce}:${RABBITMQ_DEFAULT_PASS:-change-me}@rabbitmq:5672"
+      MOCK_PAYMENT_FAILURE: ${MOCK_PAYMENT_FAILURE:-false}
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+  notification-service:
+    build: ../../services/notification-service
+    environment: {PORT: "3000", RABBITMQ_URL: "amqp://${RABBITMQ_DEFAULT_USER:-ecommerce}:${RABBITMQ_DEFAULT_PASS:-change-me}@rabbitmq:5672"}
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+  frontend:
+    build: ../../apps/frontend
+    ports: ["8080:8080"]
+    depends_on: [api-gateway]
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports: ["9090:9090"]
+    volumes: [../../observability/prometheus/prometheus.yaml:/etc/prometheus/prometheus.yml:ro]
+    depends_on: [api-gateway,user-service,product-service,cart-service,order-service,payment-service,notification-service]
+  loki:
+    image: grafana/loki:3.2.1
+    ports: ["3100:3100"]
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes: [loki-data:/loki]
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports: ["3001:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-change-me}
+    volumes:
+      - ../../observability/grafana/dashboard.json:/var/lib/grafana/dashboards/student-commerce.json:ro
+      - ../../observability/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on: [prometheus,loki]
+volumes:
+  postgres-data:
+  mongo-data:
+  redis-data:
+  loki-data:

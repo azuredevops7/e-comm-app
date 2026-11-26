@@ -1,0 +1,33 @@
+openapi: 3.0.3
+info:
+  title: Notification Service API
+  version: 1.0.0
+paths:
+  /api/notifications:
+    get:
+      summary: List mock notifications recorded by this process
+      responses:
+        '200': {description: Mock notification records}
+    post:
+      summary: Record a mock notification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message: {type: string}
+      responses:
+        '201': {description: Notification recorded}
+  /health:
+    get:
+      responses:
+        '200': {description: Process health}
+  /ready:
+    get:
+      responses:
+        '200': {description: Ready (RabbitMQ may be degraded)}
+  /metrics:
+    get:
+      responses:
+        '200': {description: Prometheus metrics}

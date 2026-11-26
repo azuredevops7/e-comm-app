@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info: {title: Student Commerce APIs,version: 1.0.0}
+paths:
+  /api/products:
+    get:
+      responses: {'200': {description: Catalog}}
+  /api/orders:
+    post:
+      responses: {'201': {description: Created}}

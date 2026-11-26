@@ -1,0 +1,38 @@
+openapi: 3.0.3
+info:
+  title: Student Commerce API Gateway
+  version: 1.0.0
+paths:
+  /api/users/{path}:
+    parameters:
+      - {name: path, in: path, required: true, schema: {type: string}}
+    get: {summary: Proxy a user-service request, responses: {'200': {description: User service response}}}
+    post: {summary: Proxy a user-service request, responses: {'200': {description: User service response}}}
+  /api/products:
+    get: {summary: Search and paginate products, responses: {'200': {description: Product service response}}}
+    post: {summary: Create a product (admin JWT required), responses: {'201': {description: Product service response}}}
+  /api/carts/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get: {summary: Read a cart, responses: {'200': {description: Cart service response}}}
+    put: {summary: Update a cart, responses: {'200': {description: Cart service response}}}
+    delete: {summary: Delete a cart, responses: {'204': {description: Cart deleted}}}
+  /api/orders:
+    get: {summary: List orders (bearer token required), responses: {'200': {description: Order service response}}}
+    post: {summary: Create an order (bearer token required), responses: {'201': {description: Order service response}}}
+  /api/notifications:
+    get: {summary: List in-memory mock notifications, responses: {'200': {description: Notification service response}}}
+    post: {summary: Record a mock notification, responses: {'201': {description: Notification service response}}}
+  /health:
+    get:
+      responses:
+        '200': {description: Process health}
+  /ready:
+    get:
+      responses:
+        '200': {description: Gateway is ready}
+        '503': {description: One or more upstreams unavailable}
+  /metrics:
+    get:
+      responses:
+        '200': {description: Prometheus metrics}

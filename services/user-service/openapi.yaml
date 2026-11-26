@@ -1,0 +1,72 @@
+openapi: 3.0.3
+info:
+  title: User Service API
+  version: 1.0.0
+paths:
+  /api/users/register:
+    post:
+      summary: Register a customer account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: {type: string}
+                email: {type: string, format: email}
+                password: {type: string, minLength: 8}
+      responses:
+        '201': {description: Account created}
+        '400': {description: Invalid registration input}
+        '409': {description: Email already registered}
+  /api/users/login:
+    post:
+      summary: Authenticate and receive a JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string}
+      responses:
+        '200': {description: Authenticated user and signed JWT}
+        '401': {description: Invalid credentials}
+  /api/users/me:
+    get:
+      summary: Get the authenticated user's claims
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Current user}
+        '401': {description: Missing or invalid JWT}
+  /api/users/{id}:
+    get:
+      summary: Get an account (self or admin only)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Account details}
+        '403': {description: Not permitted}
+        '404': {description: Account not found}
+  /health:
+    get:
+      responses:
+        '200': {description: Process health}
+  /ready:
+    get:
+      responses:
+        '200': {description: Ready to serve requests}
+        '503': {description: Database unavailable}
+  /metrics:
+    get:
+      responses:
+        '200': {description: Prometheus metrics}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}

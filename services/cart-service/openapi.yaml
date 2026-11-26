@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: Cart Service API
+  version: 1.0.0
+paths:
+  /api/carts/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      summary: Read a cart
+      responses:
+        '200': {description: Cart items}
+    put:
+      summary: Replace cart items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items: {type: array, items: {type: object}}
+      responses:
+        '200': {description: Updated cart}
+        '400': {description: Items must be an array}
+    delete:
+      summary: Empty a cart
+      responses:
+        '204': {description: Cart deleted}
+  /health:
+    get:
+      responses:
+        '200': {description: Process health}
+  /ready:
+    get:
+      responses:
+        '200': {description: Ready (Redis or in-memory fallback)}
+  /metrics:
+    get:
+      responses:
+        '200': {description: Prometheus metrics}

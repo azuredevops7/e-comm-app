@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: Product Service API
+  version: 1.0.0
+paths:
+  /api/categories:
+    get:
+      summary: List catalog categories
+      responses:
+        '200': {description: Category names}
+  /api/products:
+    get:
+      summary: Search and paginate products
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+        - {name: category, in: query, schema: {type: string}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200': {description: Paginated product results}
+    post:
+      summary: Create a product (admin only)
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, price]
+              properties:
+                name: {type: string}
+                category: {type: string}
+                price: {type: number, minimum: 0}
+                stock: {type: integer, minimum: 0}
+                description: {type: string}
+      responses:
+        '201': {description: Product created}
+        '400': {description: Invalid product data}
+        '401': {description: Missing or invalid JWT}
+        '403': {description: Admin role required}
+  /api/products/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      summary: Get a product by ID
+      responses:
+        '200': {description: Product details}
+        '404': {description: Product not found}
+    patch:
+      summary: Update a product (admin only)
+      security: [{bearerAuth: []}]
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200': {description: Product updated}
+        '401': {description: Missing or invalid JWT}
+        '403': {description: Admin role required}
+        '404': {description: Product not found}
+    delete:
+      summary: Delete a product (admin only)
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Product deleted}
+        '401': {description: Missing or invalid JWT}
+        '403': {description: Admin role required}
+        '404': {description: Product not found}
+  /health:
+    get:
+      responses:
+        '200': {description: Process health}
+  /ready:
+    get:
+      responses:
+        '200': {description: MongoDB is ready}
+        '503': {description: MongoDB unavailable}
+  /metrics:
+    get:
+      responses:
+        '200': {description: Prometheus metrics}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}

@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info:
+  title: Payment Service API
+  version: 1.0.0
+paths:
+  /api/payments:
+    post:
+      summary: Record a mock payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId, amount]
+              properties:
+                orderId: {type: string}
+                amount: {type: number, minimum: 0}
+                simulateFailure: {type: boolean, default: false}
+      responses:
+        '201': {description: Mock payment result}
+        '400': {description: Invalid payment data}
+        '503': {description: Payment store unavailable}
+  /health:
+    get:
+      responses:
+        '200': {description: Process health}
+  /ready:
+    get:
+      responses:
+        '200': {description: Ready to serve requests}
+        '503': {description: Database unavailable}
+  /metrics:
+    get:
+      responses:
+        '200': {description: Prometheus metrics}

@@ -1,0 +1,45 @@
+name: CD
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions: {contents: read,packages: write}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: docker/login-action@v3
+      with: {registry: ghcr.io,username: ${{ github.actor }},password: ${{ secrets.GITHUB_TOKEN }}}
+    - run: |
+        owner=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+        for d in apps/frontend services/api-gateway services/user-service services/product-service services/cart-service services/order-service services/payment-service services/notification-service; do
+          name=$(basename "$d")
+          docker build -t "ghcr.io/$owner/$name:${{ github.sha }}" -t "ghcr.io/$owner/$name:latest" "$d"
+          docker push "ghcr.io/$owner/$name:${{ github.sha }}"
+          docker push "ghcr.io/$owner/$name:latest"
+        done
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+    - uses: actions/checkout@v4
+    - uses: azure/setup-kubectl@v4
+    - uses: azure/k8s-set-context@v4
+      with:
+        method: kubeconfig
+        kubeconfig: ${{ secrets.KUBECONFIG }}
+    - name: Apply production manifests
+      run: kubectl apply -k deploy/kubernetes/overlays/prod
+    - name: Roll out published images
+      run: |
+        owner=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+        kubectl -n ecommerce set image deployment/frontend frontend=ghcr.io/$owner/frontend:${{ github.sha }}
+        for service in api-gateway user-service product-service cart-service order-service payment-service notification-service; do
+          kubectl -n ecommerce set image "deployment/$service" "$service=ghcr.io/$owner/$service:${{ github.sha }}"
+        done
+        for service in frontend api-gateway user-service product-service cart-service order-service payment-service notification-service; do
+          kubectl -n ecommerce rollout status "deployment/$service" --timeout=180s
+        done

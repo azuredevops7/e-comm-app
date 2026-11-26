@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: redis}
+spec:
+  serviceName: redis
+  replicas: 1
+  selector: {matchLabels: {app: redis}}
+  template:
+    metadata: {labels: {app: redis}}
+    spec:
+      containers:
+      - name: redis
+        image: redis:7-alpine
+        command: ["/bin/sh","-c","exec redis-server --appendonly yes --requirepass \"$REDIS_PASSWORD\""]
+        env:
+        - {name: REDIS_PASSWORD,valueFrom: {secretKeyRef: {name: ecommerce-secrets,key: REDIS_PASSWORD}}}
+        ports: [{containerPort: 6379}]
+        volumeMounts: [{name: data,mountPath: /data}]
+        resources: {requests: {cpu: 50m,memory: 64Mi},limits: {cpu: 200m,memory: 256Mi}}
+        readinessProbe: {exec: {command: ["/bin/sh","-c","redis-cli -a \"$REDIS_PASSWORD\" ping"]},periodSeconds: 10}
+        livenessProbe: {exec: {command: ["/bin/sh","-c","redis-cli -a \"$REDIS_PASSWORD\" ping"]},initialDelaySeconds: 20,periodSeconds: 20}
+  volumeClaimTemplates:
+  - metadata: {name: data}
+    spec: {accessModes: ["ReadWriteOnce"],resources: {requests: {storage: 1Gi}}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: redis}
+spec: {ports: [{port: 6379}],selector: {app: redis}}
