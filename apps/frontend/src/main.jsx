@@ -28,6 +28,18 @@ const getCartId = () => {
   return id
 }
 
+const getStoredUser = () => {
+  const storedUser = localStorage.getItem('campus-user')
+  if (!storedUser) return null
+  try {
+    return JSON.parse(storedUser)
+  } catch (error) {
+    console.error('Unable to read saved user profile', error)
+    localStorage.removeItem('campus-user')
+    return null
+  }
+}
+
 const productIllustrations = {
   'Canvas Backpack': '🎒',
   'Insulated Water Bottle': '🧴',
@@ -87,14 +99,15 @@ function ProductImage({ product, size = 'card' }) {
   </div>
 }
 
-function Layout({ cartCount, children }) {
+function Layout({ cartCount, user, children }) {
   return <div>
     <header className="sticky top-0 z-10 border-b bg-white/95 backdrop-blur">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link className="text-xl font-bold text-indigo-700" to="/">Campus Cart</Link>
         <div className="flex gap-5 text-sm">
           <Link to="/products">Shop</Link><Link to="/orders">Orders</Link>
-          <Link to="/admin">Admin</Link><Link to="/login">Login</Link>
+          <Link to="/admin">Admin</Link>
+          {user ? <Link className="font-semibold text-indigo-700" to="/profile">{user.name || user.email}</Link> : <Link to="/login">Login</Link>}
           <Link to="/cart">Cart ({cartCount})</Link>
         </div>
       </nav>
@@ -309,7 +322,7 @@ function Admin() {
   </div>
 }
 
-function SimplePage({ title }) {
+function SimplePage({ title, user, onLogin, onLogout }) {
   const [status, setStatus] = useState('')
   async function submit(e) {
     e.preventDefault()
@@ -319,6 +332,7 @@ function SimplePage({ title }) {
         const result = await api('/users/login', { method: 'POST', body: JSON.stringify({ email: form.get('email'), password: form.get('password') }) })
         localStorage.setItem('campus-auth-token', result.token)
         localStorage.setItem('campus-user', JSON.stringify(result.user))
+        onLogin(result.user)
         setStatus(`Signed in as ${result.user.email}`)
       } else {
         const result = await api('/users/register', { method: 'POST', body: JSON.stringify({
@@ -344,6 +358,12 @@ function SimplePage({ title }) {
       <input name="password" required minLength="8" type="password" className="w-full rounded-xl border p-3" placeholder="Password (8+ characters)" />
       <button className="rounded-xl bg-indigo-700 px-5 py-3 text-white">Create account</button>
     </form>}
+    {title === 'Profile' && (user ? <section className="mt-6 max-w-md space-y-4 rounded-2xl border bg-white p-6">
+      <div><p className="text-sm text-slate-500">Name</p><p className="font-semibold">{user.name || 'Student'}</p></div>
+      <div><p className="text-sm text-slate-500">Email</p><p className="font-semibold">{user.email}</p></div>
+      <div><p className="text-sm text-slate-500">Account type</p><p className="font-semibold">{user.role}</p></div>
+      <button type="button" onClick={onLogout} className="rounded-xl border px-5 py-3 text-red-600">Sign out</button>
+    </section> : <p className="mt-6 text-slate-600">Please <Link className="text-indigo-700 underline" to="/login">log in</Link> to view your profile.</p>)}
     {title === 'Order history' && <Orders />}
     {title === 'Admin' && <Admin />}
     {status && <p className="mt-6 rounded-2xl border bg-white p-6">{status}</p>}
@@ -354,6 +374,7 @@ function App() {
   const [cart, setCart] = useState([])
   const [products, setProducts] = useState([])
   const [catalogError, setCatalogError] = useState('')
+  const [user, setUser] = useState(getStoredUser)
   useEffect(() => {
     api('/products').then(result => setProducts(result.items || [])).catch(e => setCatalogError(e.message))
     api(`/carts/${getCartId()}`).then(c => setCart(c.items || [])).catch(e => setCatalogError(e.message))
@@ -371,15 +392,21 @@ function App() {
     catch (error) { setCatalogError(error.message) }
   }
   const clear = () => setCart([])
-  return <BrowserRouter><Layout cartCount={cart.length}>
+  const logout = () => {
+    localStorage.removeItem('campus-auth-token')
+    localStorage.removeItem('campus-user')
+    setUser(null)
+  }
+  return <BrowserRouter><Layout cartCount={cart.length} user={user}>
     <Routes>
       <Route path="/" element={<Home products={products} />} />
       <Route path="/products" element={<Products />} />
       <Route path="/products/:id" element={<ProductDetails add={add} />} />
       <Route path="/cart" element={<Cart cart={cart} remove={remove} />} />
       <Route path="/checkout" element={<Checkout cart={cart} clear={clear} />} />
-      <Route path="/login" element={<SimplePage title="Login" />} />
+      <Route path="/login" element={<SimplePage title="Login" onLogin={setUser} />} />
       <Route path="/register" element={<SimplePage title="Register" />} />
+      <Route path="/profile" element={<SimplePage title="Profile" user={user} onLogout={logout} />} />
       <Route path="/orders" element={<SimplePage title="Order history" />} />
       <Route path="/admin" element={<SimplePage title="Admin" />} />
     </Routes>
