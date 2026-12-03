@@ -13,3 +13,10 @@ RUN chmod -R u+rX /app/src && chmod u+r /app/openapi.yaml
 USER app
 EXPOSE 3000
 CMD ["node","src/index.js"]
+
+#=========================
+#cd ~/e-comm-app/services/user-service
+#docker build -t user-service .
+#export JWT_SECRET="$(openssl rand -hex 32)"
+#
+#
