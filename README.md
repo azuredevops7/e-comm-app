@@ -62,7 +62,8 @@ Prerequisites: Docker with Compose, Node 20+ (optional for host runs), and kubec
 The local admin account is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in
 `.env`. Customers can register from the storefront. Set
 `MOCK_PAYMENT_FAILURE=true` in `.env` to make mock payments fail; set it back
-to `false` for successful payments.
+to `false` for successful payments. Checkout requires confirmation of the demo
+payment; it simulates payment and does not charge real money.
 
 Commands:
 

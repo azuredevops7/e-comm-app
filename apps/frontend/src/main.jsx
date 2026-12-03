@@ -229,7 +229,11 @@ function Checkout({ clear, cart }) {
     <form onSubmit={submit} className="mt-6 space-y-4">
       <input required className="w-full rounded-xl border p-3" placeholder="Delivery address" />
       <input required type="email" className="w-full rounded-xl border p-3" placeholder="Email" />
-      <button className="w-full rounded-xl bg-indigo-700 p-3 font-semibold text-white">Place order · ${subtotal}</button>
+      <label className="flex items-start gap-3 rounded-xl border bg-white p-4">
+        <input required type="checkbox" className="mt-1" />
+        <span><b className="block">Demo payment</b><span className="text-sm text-slate-600">Confirm to simulate payment. No real money will be charged.</span></span>
+      </label>
+      <button className="w-full rounded-xl bg-indigo-700 p-3 font-semibold text-white">Pay & place order · ${subtotal}</button>
     </form>
     {!localStorage.getItem('campus-auth-token') && <p className="mt-4">Already registered? <Link className="text-indigo-700 underline" to="/login">Log in</Link> before checkout.</p>}
     {status && <p className="mt-4 rounded-xl border p-4">{status}</p>}
