@@ -337,6 +337,7 @@ function SimplePage({ title }) {
       <input name="password" required type="password" className="w-full rounded-xl border p-3" placeholder="Password" />
       <button className="rounded-xl bg-indigo-700 px-5 py-3 text-white">Sign in</button>
     </form>}
+    {title === 'Login' && <p className="mt-4 text-sm text-slate-600">Don't have an account? <Link className="font-semibold text-indigo-700 underline" to="/register">Create account</Link></p>}
     {title === 'Register' && <form onSubmit={submit} className="mt-6 max-w-md space-y-3">
       <input name="name" required className="w-full rounded-xl border p-3" placeholder="Name" />
       <input name="email" required type="email" className="w-full rounded-xl border p-3" placeholder="Email" />
