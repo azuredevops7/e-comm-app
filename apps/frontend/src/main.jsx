@@ -123,11 +123,14 @@ function ProductDetails({ add }) {
   </main>
 }
 
-function Cart({ cart }) {
+function Cart({ cart, remove }) {
   const subtotal = cart.reduce((sum, product) => sum + Number(product.price || 0), 0)
   return <main className="mx-auto max-w-3xl px-6 py-12"><h1 className="text-3xl font-bold">Your cart</h1>
     {cart.length ? <>
-      <div className="mt-6 divide-y rounded-2xl border bg-white">{cart.map((p, i) => <div key={i} className="flex justify-between p-5"><span>{p.name}</span><b>${p.price}</b></div>)}</div>
+      <div className="mt-6 divide-y rounded-2xl border bg-white">{cart.map((p, i) => <div key={i} className="flex items-center justify-between gap-4 p-5">
+        <span>{p.name}</span>
+        <div className="flex items-center gap-4"><b>${p.price}</b><button type="button" onClick={() => remove(i)} aria-label={`Remove ${p.name} from cart`} className="rounded-lg border px-3 py-1 text-sm text-red-600 hover:bg-red-50">Remove</button></div>
+      </div>)}</div>
       <div className="mt-6 flex justify-between"><b>Subtotal ${subtotal}</b><Link className="rounded-xl bg-indigo-700 px-5 py-3 text-white" to="/checkout">Checkout</Link></div>
     </> : <p className="mt-6 text-slate-500">Your cart is empty.</p>}
   </main>
@@ -301,13 +304,19 @@ function App() {
     try { await api(`/carts/${getCartId()}`, { method: 'PUT', body: JSON.stringify({ items: next }) }) }
     catch (error) { setCatalogError(error.message) }
   }
+  const remove = async index => {
+    const next = cart.filter((_, itemIndex) => itemIndex !== index)
+    setCart(next)
+    try { await api(`/carts/${getCartId()}`, { method: 'PUT', body: JSON.stringify({ items: next }) }) }
+    catch (error) { setCatalogError(error.message) }
+  }
   const clear = () => setCart([])
   return <BrowserRouter><Layout cartCount={cart.length}>
     <Routes>
       <Route path="/" element={<Home products={products} />} />
       <Route path="/products" element={<Products />} />
       <Route path="/products/:id" element={<ProductDetails add={add} />} />
-      <Route path="/cart" element={<Cart cart={cart} />} />
+      <Route path="/cart" element={<Cart cart={cart} remove={remove} />} />
       <Route path="/checkout" element={<Checkout cart={cart} clear={clear} />} />
       <Route path="/login" element={<SimplePage title="Login" />} />
       <Route path="/register" element={<SimplePage title="Register" />} />
