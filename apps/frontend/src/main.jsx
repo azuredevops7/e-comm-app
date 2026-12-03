@@ -28,6 +28,65 @@ const getCartId = () => {
   return id
 }
 
+const productIllustrations = {
+  'Canvas Backpack': '🎒',
+  'Insulated Water Bottle': '🧴',
+  'Classic Notebook Set': '📓',
+  'Wireless Mouse': '🖱️',
+  'USB-C Hub': '🔌',
+  'Desk Lamp': '💡',
+  'Ceramic Travel Mug': '☕',
+  'Mechanical Pencil Pack': '✏️',
+  'Laptop Sleeve 13-inch': '💻',
+  'Laptop Sleeve 15-inch': '💻',
+  'Bluetooth Headphones': '🎧',
+  'Charging Cable USB-C': '🔌',
+  'Phone Stand': '📱',
+  'Weekly Planner': '📅',
+  'Sticky Notes Bundle': '🗒️',
+  'Reusable Tote Bag': '🛍️',
+  'Wool Blend Beanie': '🧢',
+  'Crewneck Sweatshirt': '👕',
+  'Cotton T-Shirt': '👕',
+  'Desk Organizer': '🗃️',
+  'USB Desk Fan': '🌀',
+  'Portable SSD 500GB': '💾',
+  'Wireless Keyboard': '⌨️',
+  'Index Cards': '🗂️',
+  'Highlighter Set': '🖍️',
+  'Minimalist Wallet': '👛',
+  'Lunch Container': '🍱',
+  'Cotton Bath Towel': '🧻',
+  'Reading Light': '🔦',
+  'Sports Water Bottle': '🥤',
+  'Canvas Pencil Case': '✏️',
+  'Phone Charger 20W': '🔋',
+  'Laptop Riser': '💻',
+  'Fleece Zip Hoodie': '🧥',
+  'Foldable Umbrella': '☂️',
+  'Study Timer': '⏱️'
+}
+
+const categoryIllustrations = {
+  Accessories: '👜',
+  Apparel: '👕',
+  Electronics: '🔌',
+  Home: '🏠',
+  Stationery: '📚'
+}
+
+function ProductImage({ product, size = 'card' }) {
+  const sizeClasses = {
+    card: 'h-44 text-6xl',
+    detail: 'h-96 text-8xl',
+    cart: 'h-14 w-14 shrink-0 rounded-lg text-2xl'
+  }
+  const illustration = productIllustrations[product.name] || categoryIllustrations[product.category] || '🛍️'
+  return <div role="img" aria-label={`${product.name} illustration`} className={`flex items-center justify-center bg-gradient-to-br from-indigo-100 to-amber-100 ${sizeClasses[size]}`}>
+    <span aria-hidden="true">{illustration}</span>
+  </div>
+}
+
 function Layout({ cartCount, children }) {
   return <div>
     <header className="sticky top-0 z-10 border-b bg-white/95 backdrop-blur">
@@ -50,7 +109,7 @@ function Catalog({ items, search = '' }) {
   return <section className="mx-auto max-w-6xl px-6">
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {filtered.map(p => <Link key={p.id} to={`/products/${p.id}`} className="overflow-hidden rounded-2xl border bg-white transition hover:-translate-y-1 hover:shadow-lg">
-        <div className="flex h-44 items-center justify-center bg-gradient-to-br from-indigo-100 to-amber-100 text-5xl">🛍️</div>
+        <ProductImage product={p} />
         <div className="p-4"><p className="text-xs text-slate-500">{p.category}</p><h3 className="mt-1 font-semibold">{p.name}</h3><p className="mt-2 font-bold">${p.price}</p></div>
       </Link>)}
     </div>
@@ -115,7 +174,7 @@ function ProductDetails({ add }) {
   if (error) return <main className="mx-auto max-w-5xl px-6 py-12 text-red-600">{error}</main>
   if (!product) return <main className="mx-auto max-w-5xl px-6 py-12">Loading product…</main>
   return <main className="mx-auto grid max-w-5xl gap-10 px-6 py-12 md:grid-cols-2">
-    <div className="flex h-96 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-100 to-amber-100 text-8xl">🛍️</div>
+    <ProductImage product={product} size="detail" />
     <div><p className="text-sm text-indigo-600">{product.category}</p><h1 className="mt-2 text-4xl font-bold">{product.name}</h1>
       <p className="mt-4 text-slate-600">{product.description}</p><p className="mt-6 text-3xl font-bold">${product.price}</p>
       <button onClick={() => add(product)} className="mt-6 rounded-xl bg-indigo-700 px-6 py-3 font-semibold text-white">Add to cart</button>
@@ -128,7 +187,7 @@ function Cart({ cart, remove }) {
   return <main className="mx-auto max-w-3xl px-6 py-12"><h1 className="text-3xl font-bold">Your cart</h1>
     {cart.length ? <>
       <div className="mt-6 divide-y rounded-2xl border bg-white">{cart.map((p, i) => <div key={i} className="flex items-center justify-between gap-4 p-5">
-        <span>{p.name}</span>
+        <div className="flex items-center gap-3"><ProductImage product={p} size="cart" /><span>{p.name}</span></div>
         <div className="flex items-center gap-4"><b>${p.price}</b><button type="button" onClick={() => remove(i)} aria-label={`Remove ${p.name} from cart`} className="rounded-lg border px-3 py-1 text-sm text-red-600 hover:bg-red-50">Remove</button></div>
       </div>)}</div>
       <div className="mt-6 flex justify-between"><b>Subtotal ${subtotal}</b><Link className="rounded-xl bg-indigo-700 px-5 py-3 text-white" to="/checkout">Checkout</Link></div>
