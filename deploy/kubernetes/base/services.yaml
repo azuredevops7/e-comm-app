@@ -9,7 +9,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: ghcr.io/azuredevops7/e-comm-app/frontend:latest
+        image: shammu191/frontend:latest
         ports: [{containerPort: 8080}]
         resources: {requests: {cpu: 25m,memory: 32Mi},limits: {cpu: 100m,memory: 128Mi}}
         livenessProbe: {httpGet: {path: /,port: 8080},initialDelaySeconds: 5}
@@ -31,7 +31,7 @@ spec:
     spec:
       containers:
       - name: api-gateway
-        image: ghcr.io/azuredevops7/e-comm-app/api-gateway:latest
+        image: shammu191/api:latest
         ports: [{containerPort: 3000}]
         env: [{name: PORT,value: "3000"},{name: USER_SERVICE_URL,value: "http://user-service:3000"},{name: PRODUCT_SERVICE_URL,value: "http://product-service:3000"},{name: CART_SERVICE_URL,value: "http://cart-service:3000"},{name: ORDER_SERVICE_URL,value: "http://order-service:3000"},{name: PAYMENT_SERVICE_URL,value: "http://payment-service:3000"},{name: NOTIFICATION_SERVICE_URL,value: "http://notification-service:3000"}]
         resources: {requests: {cpu: 50m,memory: 64Mi},limits: {cpu: 250m,memory: 256Mi}}
@@ -54,7 +54,7 @@ spec:
     spec:
       containers:
       - name: user-service
-        image: ghcr.io/azuredevops7/e-comm-app/user-service:latest
+        image: shammu191/user:latest
         ports: [{containerPort: 3000}]
         env: [{name: PORT,value: "3000"}]
         resources: {requests: {cpu: 50m,memory: 64Mi},limits: {cpu: 250m,memory: 256Mi}}
@@ -77,7 +77,7 @@ spec:
     spec:
       containers:
       - name: product-service
-        image: ghcr.io/azuredevops7/e-comm-app/product-service:latest
+        image: shammu191/product:latest
         ports: [{containerPort: 3000}]
         env: [{name: PORT,value: "3000"}]
         resources: {requests: {cpu: 50m,memory: 64Mi},limits: {cpu: 250m,memory: 256Mi}}
@@ -100,7 +100,7 @@ spec:
     spec:
       containers:
       - name: cart-service
-        image: ghcr.io/azuredevops7/e-comm-app/cart-service:latest
+        image: shammu191/cart-:latest
         ports: [{containerPort: 3000}]
         resources: {requests: {cpu: 50m,memory: 64Mi},limits: {cpu: 250m,memory: 256Mi}}
         livenessProbe: {httpGet: {path: /health,port: 3000}}
@@ -122,7 +122,7 @@ spec:
     spec:
       containers:
       - name: order-service
-        image: ghcr.io/azuredevops7/e-comm-app/order-service:latest
+        image: shammu191/order:latest
         ports: [{containerPort: 3000}]
         resources: {requests: {cpu: 50m,memory: 64Mi},limits: {cpu: 250m,memory: 256Mi}}
         livenessProbe: {httpGet: {path: /health,port: 3000}}
@@ -144,7 +144,7 @@ spec:
     spec:
       containers:
       - name: payment-service
-        image: ghcr.io/azuredevops7/e-comm-app/payment-service:latest
+        image: shammu191/payment:latest
         ports: [{containerPort: 3000}]
         resources: {requests: {cpu: 50m,memory: 64Mi},limits: {cpu: 250m,memory: 256Mi}}
         livenessProbe: {httpGet: {path: /health,port: 3000}}
@@ -166,7 +166,7 @@ spec:
     spec:
       containers:
       - name: notification-service
-        image: ghcr.io/azuredevops7/e-comm-app/notification-service:latest
+        image: shammu191/notification:latest
         ports: [{containerPort: 3000}]
         resources: {requests: {cpu: 50m,memory: 64Mi},limits: {cpu: 250m,memory: 256Mi}}
         livenessProbe: {httpGet: {path: /health,port: 3000}}
