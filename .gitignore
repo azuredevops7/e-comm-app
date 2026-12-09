@@ -7,3 +7,4 @@ coverage/
 .DS_Store
 npm-debug.log*
 .azure/.preview-temp/
+/deploy/kubernetes/overlays/prod/ecommerce-secrets.yaml

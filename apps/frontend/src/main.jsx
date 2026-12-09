@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom'
 import './index.css'
 import { createProductQuery } from './productQuery.js'
+import { readApiResponse } from './api.js'
 
 const api = async (path, options = {}) => {
   const token = localStorage.getItem('campus-auth-token')
@@ -14,9 +15,7 @@ const api = async (path, options = {}) => {
       ...(options.headers || {})
     }
   })
-  if (!response.ok) throw new Error(`API ${response.status}: ${response.statusText}`)
-  if (response.status === 204) return null
-  return response.json()
+  return readApiResponse(response)
 }
 
 const getCartId = () => {
