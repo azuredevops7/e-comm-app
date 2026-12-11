@@ -130,3 +130,4 @@ repository, update the image names in `deploy/kubernetes/base/services.yaml`.
 - **Kustomize build:** run `kubectl kustomize deploy/kubernetes/overlays/dev`.
 - **Node dependency issue:** delete `node_modules` and reinstall only in the affected project folder.
 - **Docker unavailable:** run frontend/service unit tests locally with Node 20+.
+#jwebhdcjbcgjdhyvgq3wfreg
