@@ -8,3 +8,4 @@ data:
   RABBITMQ_DEFAULT_USER: ecommerce
   ADMIN_EMAIL: admin@example.test
   MOCK_PAYMENT_FAILURE: "false"
+  DNS_RESOLVER: "10.96.0.10"

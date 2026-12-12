@@ -6,6 +6,6 @@ COPY . .
 RUN npm run build
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY --from=build /app/dist /usr/share/nginx/html
-COPY --chmod=644 nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chmod=644 nginx.conf.template /etc/nginx/templates/default.conf.template
 USER nginx
 EXPOSE 8080

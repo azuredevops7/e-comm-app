@@ -112,11 +112,13 @@ kubectl get all,pvc -n ecommerce
 
 The example secret file is not applied by Kustomize. For production, create
 the Secret with an approved secret manager or external-secrets integration.
-The container images in manifests are published by the CD workflow to GHCR.
-Make those packages public for clusters without registry credentials, or
-configure an `imagePullSecret` in the `ecommerce` namespace. When forking the
-repository, update the image names in `deploy/kubernetes/base/services.yaml`
-and the CD workflow.
+The Kubernetes manifests use the public `shammu191/*` images. The CD workflow
+publishes newer images to GHCR and switches to those during CI deployment;
+make the GHCR packages public or configure an `imagePullSecret` for that
+workflow. For another cluster DNS service IP, update `DNS_RESOLVER` in
+`deploy/kubernetes/base/configmap.yaml` to the `kube-dns` Service IP (often
+`10.96.0.10`). When forking the repository, update the image names in
+`deploy/kubernetes/base/services.yaml` and the CD workflow.
 
 ## Seed data
 
