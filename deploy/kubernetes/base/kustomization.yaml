@@ -4,6 +4,7 @@ namespace: ecommerce
 resources:
 - namespace.yaml
 - configmap.yaml
+- frontend-nginx.yaml
 - postgres.yaml
 - mongodb.yaml
 - redis.yaml

@@ -115,10 +115,10 @@ the Secret with an approved secret manager or external-secrets integration.
 The Kubernetes manifests use the public `shammu191/*` images. The CD workflow
 publishes newer images to GHCR and switches to those during CI deployment;
 make the GHCR packages public or configure an `imagePullSecret` for that
-workflow. For another cluster DNS service IP, update `DNS_RESOLVER` in
-`deploy/kubernetes/base/configmap.yaml` to the `kube-dns` Service IP (often
-`10.96.0.10`). When forking the repository, update the image names in
-`deploy/kubernetes/base/services.yaml` and the CD workflow.
+workflow. Kubernetes mounts its own Nginx config for the frontend, which
+proxies `/api` to the in-cluster `api-gateway` Service. When forking the
+repository, update the image names in `deploy/kubernetes/base/services.yaml`
+and the CD workflow.
 
 ## Seed data
 

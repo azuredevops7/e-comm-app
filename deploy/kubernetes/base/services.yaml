@@ -11,10 +11,14 @@ spec:
       - name: frontend
         image: shammu191/frontend:latest
         ports: [{containerPort: 8080}]
-        env: [{name: DNS_RESOLVER,valueFrom: {configMapKeyRef: {name: ecommerce-config,key: DNS_RESOLVER}}}]
+        volumeMounts:
+        - {name: nginx-config,mountPath: /etc/nginx/conf.d/default.conf,subPath: default.conf,readOnly: true}
         resources: {requests: {cpu: 25m,memory: 32Mi},limits: {cpu: 100m,memory: 128Mi}}
         livenessProbe: {httpGet: {path: /,port: 8080},initialDelaySeconds: 5}
         readinessProbe: {httpGet: {path: /,port: 8080},initialDelaySeconds: 3}
+      volumes:
+      - name: nginx-config
+        configMap: {name: frontend-nginx}
 ---
 apiVersion: v1
 kind: Service
