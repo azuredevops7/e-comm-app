@@ -115,7 +115,8 @@ the Secret with an approved secret manager or external-secrets integration.
 The container images in manifests are published by the CD workflow to GHCR.
 Make those packages public for clusters without registry credentials, or
 configure an `imagePullSecret` in the `ecommerce` namespace. When forking the
-repository, update the image names in `deploy/kubernetes/base/services.yaml`.
+repository, update the image names in `deploy/kubernetes/base/services.yaml`
+and the CD workflow.
 
 ## Seed data
 
